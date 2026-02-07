@@ -1,0 +1,119 @@
+<div class="todo-container">
+  <!-- טופס להוספת משימה חדשה -->
+  <div class="add-todo-form">
+    <h2>הוסף משימה חדשה</h2>
+    <div class="form-group">
+      <label for="title">כותרת:</label>
+      <input 
+        type="text" 
+        id="title" 
+        [(ngModel)]="newTodo.title" 
+        placeholder="הכנס כותרת משימה"
+      />
+    </div>
+    <div class="form-group">
+      <label for="date">תאריך יעד:</label>
+      <input 
+        type="date" 
+        id="date" 
+        [(ngModel)]="newTodo.date"
+      />
+    </div>
+    <button (click)="addTodo()">אישור</button>
+  </div>
+
+  <!-- רשימת המשימות -->
+  <h2>רשימת המשימות שלך</h2>
+  
+  <div *ngIf="todos.length === 0" class="no-todos">
+    <p>אין לך משימות כרגע. הוסף משימה חדשה כדי להתחיל!</p>
+  </div>
+
+  <div class="todos-list">
+    <div 
+      *ngFor="let todo of todos; let i = index"
+      class="todo-item"
+      [ngClass]="{ 
+        'even-todo': isEvenIndex(i),
+        'past-due': isDatePassed(todo.date)
+      }"
+    >
+      <div class="todo-content">
+        <div class="todo-details">
+          <h3>{{ todo.title }}</h3>
+          <p class="todo-date">{{ todo.date | date:'dd/MM/yyyy' }}</p>
+          <p class="todo-status">
+            סטטוס: <span class="status-icon">{{ getStatusIcon(todo.status) }}</span>
+          </p>
+        </div>
+
+        <div class="todo-actions">
+          <button 
+            (click)="updateStatus(i, TodoStatus.NotDone)"
+            [disabled]="isButtonDisabled(i, TodoStatus.NotDone)"
+            class="btn-status"
+          >
+            לא בוצע
+          </button>
+          <button 
+            (click)="updateStatus(i, TodoStatus.InProgress)"
+            [disabled]="isButtonDisabled(i, TodoStatus.InProgress)"
+            class="btn-status"
+          >
+            בתהליך
+          </button>
+          <button 
+            (click)="updateStatus(i, TodoStatus.Done)"
+            [disabled]="isButtonDisabled(i, TodoStatus.Done)"
+            class="btn-status"
+          >
+            בוצע
+          </button>
+        </div>
+
+        <!-- כפתור עריכה - רק למשימות שתאריך היעד שלהן לא עבר -->
+        <div class="edit-section" *ngIf="!isDatePassed(todo.date)">
+          <button 
+            (click)="toggleEditTodo(i)"
+            class="btn-edit"
+          >
+            {{ isEditingTodo(i) ? 'ביטול עריכה' : 'ערוך משימה' }}
+          </button>
+
+          <!-- טופס עריכה -->
+          <div *ngIf="isEditingTodo(i)" class="edit-form">
+            <div class="form-group">
+              <label>כותרת:</label>
+              <input 
+                type="text" 
+                [(ngModel)]="todo.title"
+                (blur)="saveTodoDate(todo)"
+              />
+            </div>
+            <div class="form-group">
+              <label>תאריך יעד:</label>
+              <input 
+                type="date" 
+                [(ngModel)]="todo.date"
+                (blur)="saveTodoDate(todo)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- כפתור מחיקה -->
+        <button 
+          (click)="deleteTodo(i)"
+          class="btn-delete"
+        >
+          מחק
+        </button>
+      </div>
+
+      <!-- הודעה למשימה אחרונה -->
+      <p *ngIf="isLastTodo(i)" class="last-todo-message">
+        זוהי המשימה האחרונה שלך...
+      </p>
+    </div>
+  </div>
+</div>
